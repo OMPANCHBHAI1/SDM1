@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Console | OM Fresh Groceries</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <script>(function(){try{var t=localStorage.getItem('om_theme')||'light';if(t==='dark')document.documentElement.classList.add('dark');}catch(e){}})();</script>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="/js/tailwind-config.js"></script>
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body class="min-h-screen bg-slate-100/80 dark:bg-slate-950 text-slate-900 dark:text-slate-100 font-sans antialiased">
+
+  <!-- Access Guard Screen -->
+  <div id="adminGuard" class="min-h-screen flex items-center justify-center p-6 hidden">
+    <div class="max-w-md w-full bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-8 text-center shadow-soft">
+      <div class="w-14 h-14 rounded-2xl bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300 flex items-center justify-center mx-auto text-2xl mb-4">🔒</div>
+      <h1 class="text-2xl font-extrabold font-display mb-2">Admin Access Required</h1>
+      <p class="text-sm text-slate-500 dark:text-slate-400 mb-4">Please sign in with the OM Store Admin account (<code class="font-mono font-bold">admin@gmail.com</code>).</p>
+      <a href="/auth.html?next=/admin.html" class="inline-block w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm">Go to Admin Login</a>
+      <a href="/" class="inline-block mt-3 text-xs font-semibold text-slate-500 hover:underline">← Back to Storefront</a>
+    </div>
+  </div>
+
+  <!-- Admin Shell -->
+  <div id="adminApp" class="hidden min-h-screen flex flex-col lg:flex-row">
+    <!-- Sidebar -->
+    <aside class="lg:w-64 bg-white dark:bg-slate-900 border-b lg:border-b-0 lg:border-r border-slate-200 dark:border-slate-800 p-4 lg:p-5 flex flex-col gap-4 shrink-0">
+      <div class="flex items-center justify-between">
+        <a href="/" class="flex items-center gap-2.5">
+          <svg width="34" height="34" viewBox="0 0 40 40" fill="none"><rect width="40" height="40" rx="12" fill="#059669"/><circle cx="14.5" cy="22" r="6.2" stroke="white" stroke-width="2.7"/><path d="M23.5 27.8V16.2L27.7 22.2L31.9 16.2V27.8" stroke="white" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M18.2 10.6C21.6 7.4 26.2 7.8 27.2 11.4C24.2 12.6 20.6 12.4 18.2 10.6Z" fill="#D9F99D"/></svg>
+          <div class="leading-tight">
+            <span class="block text-base font-extrabold font-display">OM Admin</span>
+            <span class="block text-[10px] uppercase tracking-widest text-emerald-700 dark:text-emerald-400 font-bold">Store Control</span>
+          </div>
+        </a>
+        <button id="themeToggleBtn" type="button" aria-label="Toggle theme" class="w-8 h-8 rounded-full border border-slate-200 dark:border-slate-700 flex items-center justify-center text-xs"><span class="dark:hidden">☾</span><span class="hidden dark:inline text-amber-400">☀</span></button>
+      </div>
+
+      <nav id="adminNav" class="flex lg:flex-col gap-1 overflow-x-auto no-scrollbar">
+        <button type="button" data-admin-tab="overview" class="admin-tab whitespace-nowrap px-3.5 py-2.5 rounded-xl text-left text-sm font-semibold">Dashboard</button>
+        <button type="button" data-admin-tab="products" class="admin-tab whitespace-nowrap px-3.5 py-2.5 rounded-xl text-left text-sm font-semibold">Items & Prices</button>
+        <button type="button" data-admin-tab="categories" class="admin-tab whitespace-nowrap px-3.5 py-2.5 rounded-xl text-left text-sm font-semibold">Categories</button>
+        <button type="button" data-admin-tab="offers" class="admin-tab whitespace-nowrap px-3.5 py-2.5 rounded-xl text-left text-sm font-semibold">Offers & Discounts</button>
+        <button type="button" data-admin-tab="expiry" class="admin-tab whitespace-nowrap px-3.5 py-2.5 rounded-xl text-left text-sm font-semibold">Expiry Dates</button>
+        <button type="button" data-admin-tab="orders" class="admin-tab whitespace-nowrap px-3.5 py-2.5 rounded-xl text-left text-sm font-semibold">View Orders</button>
+        <button type="button" data-admin-tab="place-order" class="admin-tab whitespace-nowrap px-3.5 py-2.5 rounded-xl text-left text-sm font-semibold">Place Order</button>
+      </nav>
+
+      <div class="hidden lg:flex flex-col gap-2 mt-auto pt-4 border-t border-slate-200 dark:border-slate-800 text-xs">
+        <a href="/" class="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 font-semibold text-center hover:bg-slate-50 dark:hover:bg-slate-800">View Live Store ↗</a>
+        <button id="adminLogoutBtn" type="button" class="px-3.5 py-2 rounded-xl bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 font-bold hover:bg-rose-100">Sign Out</button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 p-4 sm:p-8 overflow-x-hidden">
+
+      <!-- 1. OVERVIEW -->
+      <section data-panel="overview" class="admin-panel space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold font-display">Store Overview</h1>
+            <p class="text-sm text-slate-500">Live revenue, orders, inventory, and freshness alerts.</p>
+          </div>
+          <button type="button" onclick="openProductModal()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-sm">+ Add New Item</button>
+        </div>
+        <div id="kpiGrid" class="grid grid-cols-2 lg:grid-cols-4 gap-4"></div>
+        <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6">
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="text-lg font-extrabold font-display">Recent Orders</h2>
+            <button type="button" onclick="switchAdminTab('orders')" class="text-xs font-bold text-emerald-600 hover:underline">Manage All →</button>
+          </div>
+          <div id="recentOrdersTable" class="overflow-x-auto"></div>
+        </div>
+      </section>
+
+      <!-- 2. ITEMS & PRICES -->
+      <section data-panel="products" class="admin-panel hidden space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold font-display">Items, Prices & Discounts</h1>
+            <p class="text-sm text-slate-500">Edit prices or discounts inline — updates appear instantly on the storefront.</p>
+          </div>
+          <button type="button" onclick="openProductModal()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold">+ Add Item</button>
+        </div>
+        <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
+          <div class="p-4 border-b border-slate-100 dark:border-slate-800 flex flex-wrap gap-3">
+            <input id="adminProdSearch" type="search" placeholder="Search items..." class="h-10 px-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm flex-1 min-w-[200px]">
+          </div>
+          <div id="productsTableWrap" class="overflow-x-auto"></div>
+        </div>
+      </section>
+
+      <!-- 3. CATEGORIES -->
+      <section data-panel="categories" class="admin-panel hidden space-y-6">
+        <h1 class="text-2xl sm:text-3xl font-extrabold font-display">Manage Categories</h1>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <form id="categoryForm" class="lg:col-span-4 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 space-y-4">
+            <h2 class="text-lg font-bold font-display">Add Category</h2>
+            <input id="catName" type="text" required placeholder="Category Name (e.g. Exotic Fruits)" class="w-full h-10 px-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm">
+            <input id="catDesc" type="text" placeholder="Short description" class="w-full h-10 px-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm">
+            <select id="catImage" class="w-full h-10 px-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm">
+              <option value="/images/cat-produce.jpg">Vegetables Photo</option>
+              <option value="/images/products/cat-fruits.jpg">Fruits Photo</option>
+              <option value="/images/products/cat-dairy-bakery.jpg">Dairy Photo</option>
+              <option value="/images/products/cat-bakery.jpg">Bakery Photo</option>
+              <option value="/images/products/raw-wildflower-honey.jpg">Pantry / Honey Photo</option>
+              <option value="/images/products/sweet-genovese-basil.jpg">Herbs Photo</option>
+              <option value="/images/hero-groceries.jpg">Fresh Basket Photo</option>
+            </select>
+            <input id="catSort" type="number" value="7" placeholder="Sort order" class="w-full h-10 px-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm">
+            <button type="submit" class="w-full h-11 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold">Add Category</button>
+          </form>
+          <div id="categoriesListWrap" class="lg:col-span-8 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 overflow-hidden"></div>
+        </div>
+      </section>
+
+      <!-- 4. OFFERS & DISCOUNTS -->
+      <section data-panel="offers" class="admin-panel hidden space-y-6">
+        <h1 class="text-2xl sm:text-3xl font-extrabold font-display">Offers & Coupon Discounts</h1>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <form id="offerForm" class="lg:col-span-4 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 space-y-3.5">
+            <h2 class="text-lg font-bold font-display">Create Offer / Coupon</h2>
+            <input id="offTitle" type="text" required placeholder="Offer Title (e.g. Monsoon Saver)" class="w-full h-10 px-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm">
+            <input id="offDesc" type="text" placeholder="Short description" class="w-full h-10 px-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm">
+            <div class="grid grid-cols-2 gap-2.5">
+              <input id="offCode" type="text" placeholder="Code (SAVE20)" class="h-10 px-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm uppercase font-semibold">
+              <input id="offBadge" type="text" placeholder="Badge (20% OFF)" class="h-10 px-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm">
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <select id="offType" class="h-10 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm">
+                <option value="percent">Percent (%)</option>
+                <option value="flat">Flat (₹)</option>
+              </select>
+              <input id="offValue" type="number" step="0.01" min="1" required placeholder="Value" class="h-10 px-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm">
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <input id="offMin" type="number" min="0" value="0" placeholder="Min Order ₹" class="h-10 px-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm">
+              <input id="offValid" type="date" class="h-10 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs">
+            </div>
+            <button type="submit" class="w-full h-11 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold">Publish Offer</button>
+          </form>
+          <div id="offersListWrap" class="lg:col-span-8 grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </div>
+      </section>
+
+      <!-- 5. EXPIRY DATE MANAGEMENT -->
+      <section data-panel="expiry" class="admin-panel hidden space-y-5">
+        <div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold font-display">Manage Product Expiry Dates</h1>
+          <p class="text-sm text-slate-500">Sorted soonest-to-expire first. Update dates or apply a 1-click 25% clearance discount to reduce waste.</p>
+        </div>
+        <div id="expiryTableWrap" class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 overflow-x-auto shadow-sm"></div>
+      </section>
+
+      <!-- 6. VIEW ORDERS -->
+      <section data-panel="orders" class="admin-panel hidden space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold font-display">Customer Orders</h1>
+            <p class="text-sm text-slate-500">View orders, update tracking milestones, and notify delivery status live.</p>
+          </div>
+          <select id="adminOrderFilter" class="h-10 px-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold">
+            <option value="All">All Statuses</option>
+            <option value="Placed">Placed</option>
+            <option value="Confirmed">Confirmed</option>
+            <option value="Packed">Packed</option>
+            <option value="Out for Delivery">Out for Delivery</option>
+            <option value="Delivered">Delivered</option>
+            <option value="Cancelled">Cancelled</option>
+          </select>
+        </div>
+        <div id="adminOrdersList" class="space-y-4"></div>
+      </section>
+
+      <!-- 7. ADMIN PLACE ORDER -->
+      <section data-panel="place-order" class="admin-panel hidden space-y-5">
+        <div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold font-display">Place Order (Admin Desk)</h1>
+          <p class="text-sm text-slate-500">Create phone, WhatsApp, or walk-in customer orders directly into the SQLite order pipeline.</p>
+        </div>
+        <form id="adminPlaceOrderForm" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <div class="lg:col-span-6 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 space-y-4">
+            <h2 class="text-lg font-bold font-display">Customer Details</h2>
+            <div>
+              <label for="poCustomerPick" class="block text-xs font-bold uppercase text-slate-500 mb-1">Autofill Registered Customer (optional)</label>
+              <select id="poCustomerPick" class="w-full h-10 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm"></select>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <input id="poName" type="text" required placeholder="Customer Name" class="h-10 px-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm">
+              <input id="poPhone" type="tel" maxlength="10" pattern="\d{10}" required placeholder="10-Digit Phone" class="h-10 px-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm">
+            </div>
+            <input id="poEmail" type="email" required placeholder="Customer Email" class="w-full h-10 px-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm">
+            <textarea id="poAddress" rows="2" required placeholder="Delivery Address" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm"></textarea>
+            <div class="grid grid-cols-2 gap-3">
+              <select id="poPayment" class="h-10 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm">
+                <option value="COD">Cash on Delivery</option>
+                <option value="UPI">UPI</option>
+                <option value="Card">Card</option>
+              </select>
+              <input id="poCoupon" type="text" placeholder="Coupon (optional)" class="h-10 px-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm uppercase">
+            </div>
+            <input id="poNotes" type="text" placeholder="Order note" class="w-full h-10 px-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm">
+          </div>
+
+          <div class="lg:col-span-6 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 space-y-4">
+            <div class="flex items-center justify-between">
+              <h2 class="text-lg font-bold font-display">Select Order Items</h2>
+              <button type="button" id="poAddLineBtn" class="px-3 py-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300 text-xs font-bold">+ Add Line</button>
+            </div>
+            <div id="poLines" class="space-y-2.5"></div>
+            <div class="pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
+              <span class="text-sm text-slate-500">Estimated Total:</span>
+              <span id="poEstimateTotal" class="text-2xl font-extrabold text-emerald-700 dark:text-emerald-400">₹0</span>
+            </div>
+            <button type="submit" class="w-full h-12 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-glow">Create & Confirm Order →</button>
+          </div>
+        </form>
+      </section>
+    </main>
+  </div>
+
+  <!-- Product Add/Edit Modal -->
+  <div id="productModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <form id="productForm" class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 max-w-2xl w-full p-6 sm:p-8 shadow-2xl max-h-[92vh] overflow-y-auto space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 id="prodModalTitle" class="text-xl font-extrabold font-display">Add New Item</h2>
+        <button type="button" onclick="closeProductModal()" class="w-8 h-8 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 text-lg font-bold">×</button>
+      </div>
+      <input type="hidden" id="prodId">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+        <div>
+          <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Product Name</label>
+          <input id="prodName" type="text" required class="w-full h-10 px-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Category</label>
+          <select id="prodCategory" class="w-full h-10 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm"></select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Price (₹)</label>
+          <input id="prodPrice" type="number" step="0.01" min="0" required class="w-full h-10 px-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Discount (%)</label>
+          <input id="prodDiscount" type="number" step="1" min="0" max="90" value="0" class="w-full h-10 px-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Stock Qty</label>
+          <input id="prodStock" type="number" min="0" value="25" required class="w-full h-10 px-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Unit (e.g. 500 g, 1 L)</label>
+          <input id="prodUnit" type="text" value="500 g" required class="w-full h-10 px-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Expiry Date</label>
+          <input id="prodExpiry" type="date" class="w-full h-10 px-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Farm Origin</label>
+          <input id="prodOrigin" type="text" value="OM Partner Farms" class="w-full h-10 px-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm">
+        </div>
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Image URL (or select local preset)</label>
+        <input id="prodImage" type="text" value="/images/cat-produce.jpg" class="w-full h-10 px-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm mb-2">
+        <div class="flex flex-wrap gap-1.5 text-[11px]">
+          <button type="button" onclick="document.getElementById('prodImage').value='/images/cat-produce.jpg'" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800">Produce</button>
+          <button type="button" onclick="document.getElementById('prodImage').value='/images/products/cat-fruits.jpg'" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800">Fruits</button>
+          <button type="button" onclick="document.getElementById('prodImage').value='/images/products/cat-dairy-bakery.jpg'" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800">Dairy</button>
+          <button type="button" onclick="document.getElementById('prodImage').value='/images/products/cat-bakery.jpg'" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800">Bakery</button>
+          <button type="button" onclick="document.getElementById('prodImage').value='/images/products/raw-wildflower-honey.jpg'" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800">Honey/Pantry</button>
+          <button type="button" onclick="document.getElementById('prodImage').value='/images/hero-groceries.jpg'" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800">Basket</button>
+        </div>
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Description</label>
+        <textarea id="prodDesc" rows="2" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm"></textarea>
+      </div>
+      <div class="flex flex-wrap gap-5 text-sm font-medium">
+        <label class="flex items-center gap-2"><input id="prodOrganic" type="checkbox" checked class="w-4 h-4 accent-emerald-600"> Organic</label>
+        <label class="flex items-center gap-2"><input id="prodFeatured" type="checkbox" class="w-4 h-4 accent-emerald-600"> Featured</label>
+        <label class="flex items-center gap-2"><input id="prodActive" type="checkbox" checked class="w-4 h-4 accent-emerald-600"> Active on Store</label>
+      </div>
+      <div class="flex justify-end gap-2.5 pt-2">
+        <button type="button" onclick="closeProductModal()" class="px-5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-bold">Cancel</button>
+        <button type="submit" class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold">Save Item</button>
+      </div>
+    </form>
+  </div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/admin.js"></script>
+</body>
+</html>

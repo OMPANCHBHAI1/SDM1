@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Wishlist | OM Fresh Groceries</title>
+  <meta name="description" content="View and manage your saved organic vegetables, fruits, dairy, and pantry favorites on OM Fresh Groceries.">
+  <meta name="keywords" content="OM Fresh Groceries wishlist, saved groceries, favorite organic produce">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <script>(function(){try{var t=localStorage.getItem('om_theme')||'light';if(t==='dark')document.documentElement.classList.add('dark');}catch(e){}})();</script>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="/js/tailwind-config.js"></script>
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body class="min-h-screen bg-[#F8FAF9] dark:bg-slate-950 text-slate-900 dark:text-slate-100 font-sans antialiased">
+  <header class="sticky top-0 z-40 border-b border-slate-200/80 dark:border-slate-800 bg-white/92 dark:bg-slate-950/92 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <a href="/" class="flex items-center gap-2.5">
+        <svg width="36" height="36" viewBox="0 0 40 40" fill="none"><rect width="40" height="40" rx="12" fill="#059669"/><circle cx="14.5" cy="22" r="6.2" stroke="white" stroke-width="2.7"/><path d="M23.5 27.8V16.2L27.7 22.2L31.9 16.2V27.8" stroke="white" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M18.2 10.6C21.6 7.4 26.2 7.8 27.2 11.4C24.2 12.6 20.6 12.4 18.2 10.6Z" fill="#D9F99D"/></svg>
+        <div class="leading-tight"><span class="block text-xl font-extrabold font-display">OM</span><span class="block text-[10px] uppercase tracking-[0.18em] text-emerald-700 dark:text-emerald-400 font-semibold">Fresh Groceries</span></div>
+      </a>
+      <nav class="hidden md:flex items-center gap-5 text-sm font-medium text-slate-600 dark:text-slate-300">
+        <a href="/" class="hover:text-emerald-600">Shop</a>
+        <a href="/wishlist.html" class="text-emerald-700 dark:text-emerald-400 font-semibold">Wishlist</a>
+        <a href="/orders.html" class="hover:text-emerald-600">Orders</a>
+        <a href="/track.html" class="hover:text-emerald-600">Track</a>
+        <a href="/blogs" class="hover:text-emerald-600">Blogs</a>
+      </nav>
+      <div class="flex items-center gap-2">
+        <button id="themeToggleBtn" type="button" class="w-9 h-9 rounded-full border border-slate-200 dark:border-slate-700 flex items-center justify-center"><span class="dark:hidden">☾</span><span class="hidden dark:inline text-amber-400">☀</span></button>
+        <a href="/cart.html" class="h-9 px-3.5 rounded-full bg-emerald-600 text-white text-sm font-semibold flex items-center gap-1.5">Cart <span data-cart-count class="hidden px-1.5 rounded-full bg-lime-300 text-emerald-950 text-[10px] font-extrabold">0</span></a>
+        <a href="/auth.html" id="navAuthLink" class="h-9 px-3.5 rounded-full border border-slate-200 dark:border-slate-700 flex items-center text-sm font-medium">Sign In</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-10">
+    <h1 class="text-3xl font-extrabold font-display mb-1">My Wishlist</h1>
+    <p class="text-sm text-slate-500 dark:text-slate-400 mb-8">Your saved favorites, ready to move into your basket anytime.</p>
+
+    <div id="wishAuthPrompt" class="hidden p-12 text-center bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800">
+      <h2 class="text-xl font-bold font-display mb-2">Sign in to view your wishlist</h2>
+      <p class="text-sm text-slate-500 mb-5">Save organic produce and favorite staples across devices.</p>
+      <a href="/auth.html?next=/wishlist.html" class="inline-block px-6 py-3 rounded-full bg-emerald-600 text-white font-bold text-sm">Sign In / Register</a>
+    </div>
+
+    <div id="wishEmpty" class="hidden p-14 text-center bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800">
+      <h2 class="text-xl font-bold font-display mb-2">No saved items yet</h2>
+      <p class="text-sm text-slate-500 mb-5">Tap the heart icon on any grocery item to add it here.</p>
+      <a href="/" class="inline-block px-6 py-3 rounded-full bg-emerald-600 text-white font-bold text-sm">Explore Store</a>
+    </div>
+
+    <div id="wishGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"></div>
+  </main>
+
+  <script src="/js/api.js"></script>
+  <script>
+    (function () {
+      const { state, request, formatINR, escapeHtml, showToast, addToCart, refreshSession, renderExpiryBadge } = window.OM_API;
+      async function loadWishlist() {
+        if (!state.authenticated) {
+          document.getElementById('wishAuthPrompt').classList.remove('hidden');
+          return;
+        }
+        try {
+          const { items } = await request('/api/wishlist');
+          const grid = document.getElementById('wishGrid');
+          if (!items.length) {
+            document.getElementById('wishEmpty').classList.remove('hidden');
+            grid.innerHTML = '';
+            return;
+          }
+          document.getElementById('wishEmpty').classList.add('hidden');
+          grid.innerHTML = items.map((p) => `
+            <article class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm flex flex-col">
+              <div class="aspect-[4/3] bg-slate-100 dark:bg-slate-800 overflow-hidden relative">
+                <img src="${escapeHtml(p.image_url)}" alt="${escapeHtml(p.name)}" class="w-full h-full object-cover">
+                <button type="button" data-remove="${p.id}" class="absolute top-2.5 right-2.5 w-8 h-8 rounded-full bg-white/95 dark:bg-slate-900/90 text-rose-500 font-bold shadow">×</button>
+              </div>
+              <div class="p-4 flex flex-col flex-1">
+                <div class="flex items-center justify-between mb-1">
+                  <span class="text-[11px] font-semibold text-slate-400 uppercase">${escapeHtml(p.category_name || 'Fresh')}</span>
+                  ${renderExpiryBadge(p.expiry_status, p.expiry_label)}
+                </div>
+                <h3 class="font-bold text-slate-900 dark:text-white leading-snug mb-1">${escapeHtml(p.name)}</h3>
+                <p class="text-xs text-slate-500 mb-3">${escapeHtml(p.unit)}</p>
+                <div class="mt-auto flex items-center justify-between pt-3 border-t border-slate-100 dark:border-slate-800">
+                  <span class="text-lg font-extrabold">${formatINR(p.final_price)}</span>
+                  <button type="button" data-move="${p.id}" class="px-3.5 py-2 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">Move to Cart</button>
+                </div>
+              </div>
+            </article>
+          `).join('');
+          grid.querySelectorAll('[data-remove]').forEach((b) => b.addEventListener('click', async () => {
+            await request(`/api/wishlist/${b.dataset.remove}`, { method: 'DELETE' });
+            await refreshSession();
+            showToast('Removed from wishlist', 'info');
+            loadWishlist();
+          }));
+          grid.querySelectorAll('[data-move]').forEach((b) => b.addEventListener('click', async () => {
+            await addToCart(b.dataset.move, 1);
+            await request(`/api/wishlist/${b.dataset.move}`, { method: 'DELETE' });
+            await refreshSession();
+            loadWishlist();
+          }));
+        } catch (err) {
+          showToast(err.message, 'error');
+        }
+      }
+      window.addEventListener('om:auth-ready', loadWishlist);
+    })();
+  </script>
+</body>
+</html>

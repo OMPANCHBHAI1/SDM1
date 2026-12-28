@@ -1,0 +1,432 @@
+/* OM Fresh Groceries - Custom Design System & Theme Layer */
+:root {
+  color-scheme: light;
+}
+
+html.dark {
+  color-scheme: dark;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  transition: background-color 220ms ease, color 220ms ease;
+}
+
+/* Editorial typography for SSR Technical Blogs */
+.prose-om {
+  font-size: 1.03rem;
+  line-height: 1.78;
+  color: #334155;
+}
+.dark .prose-om {
+  color: #cbd5e1;
+}
+.prose-om h2 {
+  font-family: "Plus Jakarta Sans", "DM Sans", sans-serif;
+  font-size: 1.45rem;
+  font-weight: 800;
+  color: #0f172a;
+  margin-top: 2rem;
+  margin-bottom: 0.75rem;
+  letter-spacing: -0.02em;
+}
+.dark .prose-om h2 {
+  color: #f8fafc;
+}
+.prose-om p {
+  margin-bottom: 1.15rem;
+}
+.prose-om ul {
+  margin: 0.85rem 0 1.25rem 1.25rem;
+  list-style: disc;
+}
+.prose-om li {
+  margin-bottom: 0.5rem;
+}
+.prose-om blockquote {
+  border-left: 4px solid #059669;
+  background: #ecfdf5;
+  color: #064e3b;
+  padding: 1rem 1.25rem;
+  border-radius: 0.75rem;
+  font-style: italic;
+  margin: 1.5rem 0;
+}
+.dark .prose-om blockquote {
+  background: rgba(6, 78, 59, 0.35);
+  color: #a7f3d0;
+}
+.prose-om pre {
+  background: #0f172a;
+  color: #e2e8f0;
+  padding: 1rem 1.25rem;
+  border-radius: 0.9rem;
+  overflow-x: auto;
+  margin: 1.35rem 0;
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+.prose-om code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.88em;
+  background: #f1f5f9;
+  color: #047857;
+  padding: 0.15rem 0.4rem;
+  border-radius: 0.375rem;
+}
+.dark .prose-om code {
+  background: #1e293b;
+  color: #6ee7b7;
+}
+.prose-om pre code {
+  background: transparent;
+  color: inherit;
+  padding: 0;
+}
+
+/* Smooth subtle animations */
+@keyframes fadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.animate-fade-up {
+  animation: fadeSlideUp 320ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Toast notifications */
+#omToastContainer {
+  position: fixed;
+  bottom: 1.25rem;
+  right: 1.25rem;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  max-width: 24rem;
+  pointer-events: none;
+}
+.om-toast {
+  pointer-events: auto;
+  animation: fadeSlideUp 220ms ease forwards;
+}
+
+/* Custom thin scrollbars */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* =====================================================
+   3D Interactive Folder Buttons, Tilt, Hover & Motion
+   ===================================================== */
+@keyframes folderEntrance {
+  0% {
+    opacity: 0;
+    transform: perspective(900px) translateY(20px) rotateX(12deg) scale(0.95);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(900px) translateY(0) rotateX(0deg) scale(1);
+  }
+}
+
+@keyframes sheenSweep {
+  0% {
+    transform: translateX(-120%) skewX(-22deg);
+  }
+  100% {
+    transform: translateX(220%) skewX(-22deg);
+  }
+}
+
+.folder-3d-stage {
+  perspective: 1000px;
+}
+
+.folder-3d-btn {
+  --rx: 0deg;
+  --ry: 0deg;
+  --mx: 50%;
+  --my: 50%;
+  --delay: 0ms;
+  position: relative;
+  transform-style: preserve-3d;
+  transform: perspective(900px) rotateX(var(--rx)) rotateY(var(--ry)) translateZ(0);
+  transition:
+    transform 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 260ms ease,
+    background-color 260ms ease;
+  box-shadow:
+    0 4px 0 0 rgba(15, 23, 42, 0.08),
+    0 10px 20px -10px rgba(15, 23, 42, 0.16);
+  animation: folderEntrance 460ms cubic-bezier(0.16, 1, 0.3, 1) var(--delay) both;
+  will-change: transform, box-shadow;
+  cursor: pointer;
+}
+
+.dark .folder-3d-btn {
+  box-shadow:
+    0 4px 0 0 rgba(2, 6, 23, 0.65),
+    0 12px 24px -10px rgba(0, 0, 0, 0.55);
+}
+
+/* Raised physical folder ear tab along the top-left edge */
+.folder-3d-btn::before {
+  content: "";
+  position: absolute;
+  top: -8px;
+  left: 12px;
+  width: 44%;
+  height: 11px;
+  border-radius: 10px 10px 0 0;
+  background: linear-gradient(180deg, #e2e8f0 0%, #ffffff 100%);
+  border: 1px solid rgba(148, 163, 184, 0.45);
+  border-bottom: none;
+  transform: translateZ(-2px);
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), background 260ms ease, border-color 260ms ease;
+}
+
+.dark .folder-3d-btn::before {
+  background: linear-gradient(180deg, #334155 0%, #0f172a 100%);
+  border-color: rgba(71, 85, 105, 0.7);
+}
+
+/* Dynamic glossy specular highlight following pointer */
+.folder-3d-spotlight {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  opacity: 0;
+  background: radial-gradient(
+    circle at var(--mx) var(--my),
+    rgba(255, 255, 255, 0.55) 0%,
+    rgba(16, 185, 129, 0.14) 36%,
+    transparent 70%
+  );
+  transition: opacity 260ms ease;
+  transform: translateZ(16px);
+}
+
+.dark .folder-3d-spotlight {
+  background: radial-gradient(
+    circle at var(--mx) var(--my),
+    rgba(52, 211, 153, 0.28) 0%,
+    rgba(255, 255, 255, 0.08) 38%,
+    transparent 70%
+  );
+}
+
+.folder-3d-media {
+  position: relative;
+  overflow: hidden;
+  transform: translateZ(18px);
+  transition: transform 340ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 340ms ease;
+}
+
+.folder-3d-media::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+  transform: translateX(-120%) skewX(-22deg);
+  pointer-events: none;
+}
+
+.folder-3d-media img {
+  transition: transform 480ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.folder-3d-label {
+  transform: translateZ(24px);
+  transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1), color 220ms ease;
+}
+
+.folder-3d-badge {
+  position: absolute;
+  top: -10px;
+  right: 12px;
+  transform: translateZ(28px) scale(0.92);
+  opacity: 0.9;
+  transition: transform 280ms cubic-bezier(0.34, 1.56, 0.64, 1), opacity 220ms ease;
+}
+
+/* Hover State */
+.folder-3d-btn:hover {
+  transform: perspective(900px) translateY(-7px) rotateX(var(--rx)) rotateY(var(--ry)) scale(1.025);
+  box-shadow:
+    0 8px 0 0 rgba(5, 150, 105, 0.22),
+    0 20px 34px -12px rgba(5, 150, 105, 0.34);
+  border-color: #10b981;
+}
+
+.dark .folder-3d-btn:hover {
+  box-shadow:
+    0 8px 0 0 rgba(16, 185, 129, 0.28),
+    0 22px 36px -12px rgba(5, 150, 105, 0.42);
+}
+
+.folder-3d-btn:hover::before {
+  transform: translateZ(-2px) translateY(-3px);
+  background: linear-gradient(180deg, #34d399 0%, #10b981 100%);
+  border-color: #059669;
+}
+
+.folder-3d-btn:hover .folder-3d-spotlight {
+  opacity: 1;
+}
+
+.folder-3d-btn:hover .folder-3d-media {
+  transform: translateZ(28px);
+  box-shadow: 0 10px 20px -8px rgba(15, 23, 42, 0.25);
+}
+
+.folder-3d-btn:hover .folder-3d-media::after {
+  animation: sheenSweep 700ms ease forwards;
+}
+
+.folder-3d-btn:hover .folder-3d-media img {
+  transform: scale(1.09);
+}
+
+.folder-3d-btn:hover .folder-3d-label {
+  transform: translateZ(34px) translateY(-1px);
+}
+
+.folder-3d-btn:hover .folder-3d-badge {
+  transform: translateZ(36px) scale(1.05);
+  opacity: 1;
+}
+
+/* Active Selected Folder State */
+.folder-3d-btn.is-active {
+  border-color: #059669;
+  box-shadow:
+    0 5px 0 0 #047857,
+    0 14px 26px -10px rgba(5, 150, 105, 0.45);
+}
+
+.folder-3d-btn.is-active::before {
+  background: linear-gradient(180deg, #10b981 0%, #059669 100%);
+  border-color: #047857;
+  transform: translateZ(-2px) translateY(-2px);
+}
+
+/* Physical Press-Down Feedback */
+.folder-3d-btn:active {
+  transform: perspective(900px) translateY(0px) rotateX(0deg) rotateY(0deg) scale(0.98);
+  box-shadow:
+    0 2px 0 0 rgba(5, 150, 105, 0.35),
+    0 6px 14px -8px rgba(15, 23, 42, 0.22);
+  transition-duration: 110ms;
+}
+
+/* Tactile 3D Push Buttons (CTAs, Add, Filters, Admin Folder Tabs) */
+.btn-3d {
+  position: relative;
+  transform: translateY(0) translateZ(0);
+  transition:
+    transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 180ms ease,
+    border-color 180ms ease;
+  box-shadow: 0 3px 0 0 rgba(6, 78, 59, 0.28), 0 8px 18px -10px rgba(5, 150, 105, 0.38);
+}
+
+.btn-3d:hover:not(:disabled) {
+  transform: translateY(-2.5px);
+  box-shadow: 0 5px 0 0 rgba(6, 78, 59, 0.28), 0 14px 24px -10px rgba(5, 150, 105, 0.45);
+}
+
+.btn-3d:active:not(:disabled) {
+  transform: translateY(1.5px) scale(0.985);
+  box-shadow: 0 1px 0 0 rgba(6, 78, 59, 0.3), 0 4px 10px -8px rgba(15, 23, 42, 0.2);
+}
+
+.btn-3d-soft {
+  transform: translateY(0);
+  transition:
+    transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 180ms ease,
+    background-color 180ms ease;
+  box-shadow: 0 3px 0 0 rgba(15, 23, 42, 0.08);
+}
+
+.dark .btn-3d-soft {
+  box-shadow: 0 3px 0 0 rgba(2, 6, 23, 0.6);
+}
+
+.btn-3d-soft:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 0 0 rgba(16, 185, 129, 0.25), 0 10px 20px -10px rgba(15, 23, 42, 0.16);
+}
+
+.btn-3d-soft:active:not(:disabled) {
+  transform: translateY(1px) scale(0.985);
+  box-shadow: 0 1px 0 0 rgba(15, 23, 42, 0.12);
+}
+
+/* Admin Sidebar 3D Folder Tabs */
+.admin-tab {
+  position: relative;
+  transform: translateX(0) translateY(0);
+  transition:
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 200ms ease,
+    color 200ms ease;
+}
+
+.admin-tab:hover {
+  transform: translateX(4px) translateY(-1px);
+  box-shadow: 0 4px 12px -6px rgba(5, 150, 105, 0.32);
+}
+
+.admin-tab.is-active {
+  box-shadow:
+    0 3px 0 0 #047857,
+    0 10px 20px -8px rgba(5, 150, 105, 0.45);
+}
+
+.admin-tab:active {
+  transform: translateX(1px) translateY(1px) scale(0.985);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .folder-3d-btn,
+  .folder-3d-media,
+  .folder-3d-media img,
+  .folder-3d-label,
+  .btn-3d,
+  .btn-3d-soft,
+  .admin-tab {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+  }
+}
+
+/* Print Invoice Support */
+@media print {
+  header, footer, .no-print, #omToastContainer {
+    display: none !important;
+  }
+  body {
+    background: #fff !important;
+    color: #000 !important;
+  }
+}

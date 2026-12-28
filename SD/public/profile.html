@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Profile & Security | OM Fresh Groceries</title>
+  <meta name="description" content="Manage your OM Fresh Groceries profile details, 10-digit contact number, delivery address, and change your SHA-256 protected password.">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <script>(function(){try{var t=localStorage.getItem('om_theme')||'light';if(t==='dark')document.documentElement.classList.add('dark');}catch(e){}})();</script>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="/js/tailwind-config.js"></script>
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body class="min-h-screen bg-[#F8FAF9] dark:bg-slate-950 text-slate-900 dark:text-slate-100 font-sans antialiased">
+  <header class="sticky top-0 z-40 border-b border-slate-200/80 dark:border-slate-800 bg-white/92 dark:bg-slate-950/92 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <a href="/" class="flex items-center gap-2.5">
+        <svg width="36" height="36" viewBox="0 0 40 40" fill="none"><rect width="40" height="40" rx="12" fill="#059669"/><circle cx="14.5" cy="22" r="6.2" stroke="white" stroke-width="2.7"/><path d="M23.5 27.8V16.2L27.7 22.2L31.9 16.2V27.8" stroke="white" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M18.2 10.6C21.6 7.4 26.2 7.8 27.2 11.4C24.2 12.6 20.6 12.4 18.2 10.6Z" fill="#D9F99D"/></svg>
+        <div class="leading-tight"><span class="block text-xl font-extrabold font-display">OM</span><span class="block text-[10px] uppercase tracking-[0.18em] text-emerald-700 dark:text-emerald-400 font-semibold">Fresh Groceries</span></div>
+      </a>
+      <nav class="hidden md:flex items-center gap-5 text-sm font-medium text-slate-600 dark:text-slate-300">
+        <a href="/" class="hover:text-emerald-600">Shop</a>
+        <a href="/wishlist.html" class="hover:text-emerald-600">Wishlist</a>
+        <a href="/orders.html" class="hover:text-emerald-600">Orders</a>
+        <a href="/track.html" class="hover:text-emerald-600">Track</a>
+      </nav>
+      <div class="flex items-center gap-2">
+        <button id="themeToggleBtn" type="button" class="w-9 h-9 rounded-full border border-slate-200 dark:border-slate-700 flex items-center justify-center"><span class="dark:hidden">☾</span><span class="hidden dark:inline text-amber-400">☀</span></button>
+        <button id="logoutBtn" type="button" class="h-9 px-4 rounded-full bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 text-xs font-bold border border-rose-200 dark:border-rose-800 hover:bg-rose-100">Logout</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-4xl mx-auto px-4 sm:px-6 py-10">
+    <div id="profAuthPrompt" class="hidden p-12 text-center bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800">
+      <h2 class="text-xl font-bold font-display mb-2">Please sign in</h2>
+      <a href="/auth.html?next=/profile.html" class="inline-block px-6 py-3 rounded-full bg-emerald-600 text-white font-bold text-sm mt-3">Go to Sign In</a>
+    </div>
+
+    <div id="profLayout" class="hidden space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-4 bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200 dark:border-slate-800">
+        <div>
+          <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300 text-xs font-bold">OTP Verified Account</span>
+          <h1 id="profHeroName" class="text-2xl font-extrabold font-display mt-2">Customer</h1>
+          <p id="profHeroEmail" class="text-sm text-slate-500"></p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <a id="profAdminBtn" href="/admin.html" class="hidden px-4 py-2 rounded-full bg-amber-500 text-white text-xs font-bold">Open Admin Panel</a>
+          <a href="/orders.html" class="px-4 py-2 rounded-full border border-slate-200 dark:border-slate-700 text-xs font-bold">Order History</a>
+          <a href="/wishlist.html" class="px-4 py-2 rounded-full border border-slate-200 dark:border-slate-700 text-xs font-bold">Wishlist</a>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- Profile Details -->
+        <form id="profileForm" class="bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200 dark:border-slate-800 space-y-4">
+          <h2 class="text-lg font-extrabold font-display">Profile Management</h2>
+          <div>
+            <label for="pfName" class="block text-xs font-bold uppercase text-slate-500 mb-1">Full Name</label>
+            <input id="pfName" type="text" required class="w-full h-11 px-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm">
+          </div>
+          <div>
+            <label for="pfPhone" class="block text-xs font-bold uppercase text-slate-500 mb-1">Contact No. (Max 10 Digits)</label>
+            <input id="pfPhone" type="tel" inputmode="numeric" maxlength="10" pattern="\d{10}" required class="w-full h-11 px-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm">
+          </div>
+          <div>
+            <label for="pfAddress" class="block text-xs font-bold uppercase text-slate-500 mb-1">Delivery Address</label>
+            <textarea id="pfAddress" rows="3" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm"></textarea>
+          </div>
+          <button type="submit" class="w-full h-11 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm">Save Profile Changes</button>
+        </form>
+
+        <!-- Change Password -->
+        <form id="passwordForm" class="bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200 dark:border-slate-800 space-y-4">
+          <h2 class="text-lg font-extrabold font-display">Change Password</h2>
+          <p class="text-xs text-slate-500">Passwords are encrypted using salted SHA-256 hashing.</p>
+          <div>
+            <label for="pwCurrent" class="block text-xs font-bold uppercase text-slate-500 mb-1">Current Password</label>
+            <input id="pwCurrent" type="password" required class="w-full h-11 px-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm">
+          </div>
+          <div>
+            <label for="pwNew" class="block text-xs font-bold uppercase text-slate-500 mb-1">New Password</label>
+            <input id="pwNew" type="password" minlength="6" required class="w-full h-11 px-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm">
+          </div>
+          <div>
+            <label for="pwConfirm" class="block text-xs font-bold uppercase text-slate-500 mb-1">Confirm New Password</label>
+            <input id="pwConfirm" type="password" minlength="6" required class="w-full h-11 px-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm">
+          </div>
+          <button type="submit" class="w-full h-11 rounded-xl bg-slate-900 dark:bg-emerald-600 hover:opacity-90 text-white font-bold text-sm">Update Password</button>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <script src="/js/api.js"></script>
+  <script>
+    (function () {
+      const { state, request, showToast, refreshSession, logout } = window.OM_API;
+      document.getElementById('logoutBtn').addEventListener('click', logout);
+      const pfPhone = document.getElementById('pfPhone');
+      pfPhone.addEventListener('input', () => { pfPhone.value = pfPhone.value.replace(/\D/g, '').slice(0, 10); });
+
+      window.addEventListener('om:auth-ready', () => {
+        if (!state.authenticated) {
+          document.getElementById('profAuthPrompt').classList.remove('hidden');
+          return;
+        }
+        document.getElementById('profLayout').classList.remove('hidden');
+        document.getElementById('profHeroName').textContent = state.user.name;
+        document.getElementById('profHeroEmail').textContent = `${state.user.email} · +91 ${state.user.phone}`;
+        document.getElementById('pfName').value = state.user.name;
+        document.getElementById('pfPhone').value = state.user.phone;
+        document.getElementById('pfAddress').value = state.user.address;
+        if (state.user.role === 'admin') document.getElementById('profAdminBtn').classList.remove('hidden');
+      });
+
+      document.getElementById('profileForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        try {
+          const res = await request('/api/user/profile', {
+            method: 'PUT',
+            body: {
+              name: document.getElementById('pfName').value.trim(),
+              phone: document.getElementById('pfPhone').value.trim(),
+              address: document.getElementById('pfAddress').value.trim(),
+            },
+          });
+          await refreshSession();
+          showToast(res.message);
+        } catch (err) {
+          showToast(err.message, 'error');
+        }
+      });
+
+      document.getElementById('passwordForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const next = document.getElementById('pwNew').value;
+        if (next !== document.getElementById('pwConfirm').value) {
+          return showToast('New passwords do not match.', 'error');
+        }
+        try {
+          const res = await request('/api/user/change-password', {
+            method: 'PUT',
+            body: { currentPassword: document.getElementById('pwCurrent').value, newPassword: next },
+          });
+          e.target.reset();
+          showToast(res.message);
+        } catch (err) {
+          showToast(err.message, 'error');
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,55 @@
+<svg width="640" height="480" viewBox="0 0 640 480" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="frBg" x1="0" y1="0" x2="640" y2="480" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFF7ED"/>
+      <stop offset="1" stop-color="#FFE4E6"/>
+    </linearGradient>
+    <radialGradient id="mango" cx="0.35" cy="0.35" r="0.7">
+      <stop stop-color="#FDE047"/>
+      <stop offset="0.65" stop-color="#F59E0B"/>
+      <stop offset="1" stop-color="#EA580C"/>
+    </radialGradient>
+    <radialGradient id="berry" cx="0.35" cy="0.3" r="0.7">
+      <stop stop-color="#FB7185"/>
+      <stop offset="0.6" stop-color="#E11D48"/>
+      <stop offset="1" stop-color="#9F1239"/>
+    </radialGradient>
+    <radialGradient id="apple" cx="0.35" cy="0.3" r="0.7">
+      <stop stop-color="#BEF264"/>
+      <stop offset="0.6" stop-color="#65A30D"/>
+      <stop offset="1" stop-color="#3F6212"/>
+    </radialGradient>
+  </defs>
+  <rect width="640" height="480" fill="url(#frBg)"/>
+  <circle cx="520" cy="110" r="150" fill="#FED7AA" opacity="0.35"/>
+  <circle cx="110" cy="390" r="130" fill="#FECDD3" opacity="0.45"/>
+  <!-- Shadow plate -->
+  <ellipse cx="320" cy="368" rx="188" ry="26" fill="#9A3412" opacity="0.09"/>
+  <!-- Green Apple -->
+  <circle cx="215" cy="265" r="74" fill="url(#apple)"/>
+  <path d="M215 192C222 170 236 164 252 162" stroke="#4D7C0F" stroke-width="6" stroke-linecap="round"/>
+  <path d="M222 178C242 154 274 162 276 184C254 196 232 194 222 178Z" fill="#4ADE80"/>
+  <!-- Mango -->
+  <ellipse cx="368" cy="252" rx="92" ry="74" transform="rotate(-14 368 252)" fill="url(#mango)"/>
+  <path d="M350 184C358 158 378 150 398 156" stroke="#78350F" stroke-width="5" stroke-linecap="round"/>
+  <ellipse cx="332" cy="222" rx="22" ry="11" transform="rotate(-24 332 222)" fill="white" opacity="0.32"/>
+  <!-- Strawberries -->
+  <path d="M286 270C318 270 338 298 326 330C316 356 296 374 286 374C276 374 256 356 246 330C234 298 254 270 286 270Z" fill="url(#berry)"/>
+  <path d="M262 274C276 260 296 260 310 274C294 286 278 286 262 274Z" fill="#16A34A"/>
+  <circle cx="272" cy="306" r="2.6" fill="#FDE68A"/><circle cx="298" cy="304" r="2.6" fill="#FDE68A"/>
+  <circle cx="285" cy="328" r="2.6" fill="#FDE68A"/><circle cx="271" cy="342" r="2.4" fill="#FDE68A"/>
+  <circle cx="299" cy="340" r="2.4" fill="#FDE68A"/>
+  <!-- Citrus slice -->
+  <circle cx="436" cy="320" r="46" fill="#F97316"/>
+  <circle cx="436" cy="320" r="39" fill="#FFEDD5"/>
+  <circle cx="436" cy="320" r="34" fill="#FB923C"/>
+  <line x1="436" y1="286" x2="436" y2="354" stroke="#FFEDD5" stroke-width="3"/>
+  <line x1="402" y1="320" x2="470" y2="320" stroke="#FFEDD5" stroke-width="3"/>
+  <line x1="412" y1="296" x2="460" y2="344" stroke="#FFEDD5" stroke-width="3"/>
+  <line x1="460" y1="296" x2="412" y2="344" stroke="#FFEDD5" stroke-width="3"/>
+  <!-- Blueberries -->
+  <circle cx="176" cy="336" r="19" fill="#312E81"/>
+  <circle cx="204" cy="350" r="16" fill="#4338CA"/>
+  <circle cx="170" cy="329" r="5" fill="#A5B4FC" opacity="0.5"/>
+  <circle cx="198" cy="344" r="4" fill="#A5B4FC" opacity="0.5"/>
+</svg>

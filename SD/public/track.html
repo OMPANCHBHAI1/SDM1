@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Track Your Order Live | OM Fresh Groceries</title>
+  <meta name="description" content="Track your OM Fresh Groceries delivery live from farm packing to doorstep arrival using your Order ID.">
+  <meta name="keywords" content="track grocery order, OM Fresh Groceries tracking, live delivery status">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <script>(function(){try{var t=localStorage.getItem('om_theme')||'light';if(t==='dark')document.documentElement.classList.add('dark');}catch(e){}})();</script>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="/js/tailwind-config.js"></script>
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body class="min-h-screen bg-[#F8FAF9] dark:bg-slate-950 text-slate-900 dark:text-slate-100 font-sans antialiased">
+  <header class="sticky top-0 z-40 border-b border-slate-200/80 dark:border-slate-800 bg-white/92 dark:bg-slate-950/92 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <a href="/" class="flex items-center gap-2.5">
+        <svg width="36" height="36" viewBox="0 0 40 40" fill="none"><rect width="40" height="40" rx="12" fill="#059669"/><circle cx="14.5" cy="22" r="6.2" stroke="white" stroke-width="2.7"/><path d="M23.5 27.8V16.2L27.7 22.2L31.9 16.2V27.8" stroke="white" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M18.2 10.6C21.6 7.4 26.2 7.8 27.2 11.4C24.2 12.6 20.6 12.4 18.2 10.6Z" fill="#D9F99D"/></svg>
+        <div class="leading-tight"><span class="block text-xl font-extrabold font-display">OM</span><span class="block text-[10px] uppercase tracking-[0.18em] text-emerald-700 dark:text-emerald-400 font-semibold">Fresh Groceries</span></div>
+      </a>
+      <nav class="hidden md:flex items-center gap-5 text-sm font-medium text-slate-600 dark:text-slate-300">
+        <a href="/" class="hover:text-emerald-600">Shop</a>
+        <a href="/orders.html" class="hover:text-emerald-600">Orders</a>
+        <a href="/track.html" class="text-emerald-700 dark:text-emerald-400 font-semibold">Track Order</a>
+        <a href="/blogs" class="hover:text-emerald-600">Blogs</a>
+      </nav>
+      <div class="flex items-center gap-2">
+        <button id="themeToggleBtn" type="button" class="w-9 h-9 rounded-full border border-slate-200 dark:border-slate-700 flex items-center justify-center"><span class="dark:hidden">☾</span><span class="hidden dark:inline text-amber-400">☀</span></button>
+        <a href="/auth.html" id="navAuthLink" class="h-9 px-3.5 rounded-full border border-slate-200 dark:border-slate-700 flex items-center text-sm font-medium">Sign In</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-4xl mx-auto px-4 sm:px-6 py-12">
+    <div class="text-center max-w-xl mx-auto mb-8">
+      <h1 class="text-3xl sm:text-4xl font-extrabold font-display mb-2">Track Your Order Live</h1>
+      <p class="text-sm text-slate-500 dark:text-slate-400">Enter your OM order number (for example, <button type="button" onclick="trackSample('OM-1001')" class="underline font-bold text-emerald-600">OM-1001</button>) to view live cold-chain progress.</p>
+    </div>
+
+    <form id="trackForm" class="flex gap-2.5 max-w-lg mx-auto mb-10">
+      <input id="trackInput" type="text" required placeholder="Enter Order ID (e.g. OM-1001)"
+        class="flex-1 h-12 px-5 rounded-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm font-mono uppercase font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500/40 shadow-sm">
+      <button type="submit" class="px-6 h-12 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-glow transition">Track</button>
+    </form>
+
+    <div id="trackError" class="hidden max-w-lg mx-auto p-4 rounded-2xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 text-sm text-rose-700 dark:text-rose-300 text-center"></div>
+    <div id="trackResult" class="hidden space-y-6 animate-fade-up"></div>
+  </main>
+
+  <script src="/js/api.js"></script>
+  <script>
+    (function () {
+      const { request, formatINR, escapeHtml, renderStatusBadge, formatDateTime } = window.OM_API;
+      const STEPS = ['Placed', 'Confirmed', 'Packed', 'Out for Delivery', 'Delivered'];
+
+      window.trackSample = function (id) {
+        document.getElementById('trackInput').value = id;
+        fetchTrack(id);
+      };
+
+      async function fetchTrack(orderNum) {
+        const errEl = document.getElementById('trackError');
+        const resEl = document.getElementById('trackResult');
+        errEl.classList.add('hidden');
+        try {
+          const { order } = await request(`/api/track/${encodeURIComponent(orderNum.trim().toUpperCase())}`);
+          const activeIdx = order.status === 'Cancelled' ? -1 : STEPS.indexOf(order.status);
+
+          const stepsHtml = STEPS.map((step, i) => {
+            const done = activeIdx >= i;
+            const current = activeIdx === i;
+            return `
+              <div class="flex flex-col items-center text-center flex-1 relative">
+                <div class="w-10 h-10 rounded-full flex items-center justify-center text-sm font-extrabold border-2 z-10 ${
+                  done ? 'bg-emerald-600 border-emerald-600 text-white' : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-400'
+                } ${current ? 'ring-4 ring-emerald-500/25' : ''}">
+                  ${done ? '✓' : i + 1}
+                </div>
+                <span class="text-[11px] font-bold mt-2 ${done ? 'text-emerald-700 dark:text-emerald-400' : 'text-slate-400'}">${step}</span>
+              </div>
+            `;
+          }).join('');
+
+          resEl.innerHTML = `
+            <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-soft">
+              <div class="flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-slate-100 dark:border-slate-800">
+                <div>
+                  <p class="text-xs uppercase font-bold tracking-wider text-slate-400">Order Tracking</p>
+                  <div class="flex items-center gap-3 mt-1">
+                    <h2 class="text-2xl font-black font-mono">${escapeHtml(order.order_number)}</h2>
+                    ${renderStatusBadge(order.status)}
+                  </div>
+                </div>
+                <div class="text-left sm:text-right">
+                  <p class="text-xs text-slate-500">Estimated Arrival</p>
+                  <p class="text-lg font-extrabold text-emerald-700 dark:text-emerald-400">${escapeHtml(order.eta_text || order.delivery_slot)}</p>
+                </div>
+              </div>
+
+              ${order.status === 'Cancelled'
+                ? '<div class="py-6 text-center text-rose-600 font-bold">This order has been cancelled.</div>'
+                : `<div class="py-8"><div class="flex items-start justify-between gap-2 relative"><div class="hidden sm:block absolute left-10 right-10 top-5 h-0.5 bg-slate-200 dark:bg-slate-700"></div>${stepsHtml}</div></div>`}
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-6 pt-6 border-t border-slate-100 dark:border-slate-800">
+                <div>
+                  <h3 class="text-sm font-bold mb-3">Live Updates Timeline</h3>
+                  <div class="space-y-3 border-l-2 border-emerald-500/40 pl-4">
+                    ${[...order.tracking_events].reverse().map((ev) => `
+                      <div class="relative">
+                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 absolute -left-[21px] top-1.5"></span>
+                        <p class="text-sm font-bold text-slate-900 dark:text-white">${escapeHtml(ev.status)}</p>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">${escapeHtml(ev.note)}</p>
+                        <p class="text-[11px] text-slate-400 mt-0.5">${formatDateTime(ev.created_at)}</p>
+                      </div>
+                    `).join('')}
+                  </div>
+                </div>
+                <div>
+                  <h3 class="text-sm font-bold mb-3">Basket Items (${order.items.length})</h3>
+                  <div class="space-y-2">
+                    ${order.items.map((it) => `
+                      <div class="flex justify-between text-xs p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800">
+                        <span class="font-medium">${escapeHtml(it.product_name)} × ${it.quantity}</span>
+                        <span class="font-bold">${formatINR(it.line_total)}</span>
+                      </div>
+                    `).join('')}
+                    <div class="flex justify-between text-sm font-extrabold pt-2 px-1">
+                      <span>Total (${escapeHtml(order.payment_method)})</span>
+                      <span class="text-emerald-700 dark:text-emerald-400">${formatINR(order.total_amount)}</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          `;
+          resEl.classList.remove('hidden');
+        } catch (err) {
+          resEl.classList.add('hidden');
+          errEl.textContent = err.message;
+          errEl.classList.remove('hidden');
+        }
+      }
+
+      document.getElementById('trackForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        fetchTrack(document.getElementById('trackInput').value);
+      });
+
+      const paramOrder = new URLSearchParams(window.location.search).get('order');
+      if (paramOrder) {
+        document.getElementById('trackInput').value = paramOrder;
+        fetchTrack(paramOrder);
+      }
+    })();
+  </script>
+</body>
+</html>

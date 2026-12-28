@@ -1,0 +1,23 @@
+{
+  "name": "om-fresh-groceries",
+  "version": "1.0.0",
+  "description": "OM Fresh Groceries - Render-deployable full-stack grocery e-commerce web application built with HTML, Tailwind CSS, JavaScript, Node.js, and SQLite.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "check": "node --check server.js && node --check db/database.js && node --check lib/security.js && node --check lib/utils.js && node --check lib/seo.js"
+  },
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "keywords": [
+    "groceries",
+    "ecommerce",
+    "nodejs",
+    "sqlite",
+    "tailwindcss",
+    "render"
+  ],
+  "license": "MIT"
+}
