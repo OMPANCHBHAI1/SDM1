@@ -1,0 +1,28 @@
+{
+  "name": "om-fresh-groceries",
+  "version": "1.0.0",
+  "description": "OM Fresh Groceries - Full-stack grocery e-commerce web application deployable on Vercel (with Turso/libSQL) and locally/Render (with SQLite).",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "build": "node --check server.js && node --check api/index.js && node --check db/database.js && node --check lib/security.js && node --check lib/utils.js && node --check lib/seo.js",
+    "check": "node --check server.js && node --check api/index.js && node --check db/database.js && node --check lib/security.js && node --check lib/utils.js && node --check lib/seo.js",
+    "migrate:turso": "node scripts/migrate-to-turso.js"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "keywords": [
+    "groceries",
+    "ecommerce",
+    "nodejs",
+    "sqlite",
+    "tailwindcss",
+    "render"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "@libsql/client": "^0.18.0"
+  }
+}

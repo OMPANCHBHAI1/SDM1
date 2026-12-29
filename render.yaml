@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: om-fresh-groceries
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: node server.js
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: 22.16.0
+      - key: DB_PATH
+        value: /tmp/om-groceries.db
+      - key: SITE_URL
+        sync: false
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: DEMO_OTP_MODE
+        value: "true"

@@ -1,0 +1,17 @@
+{
+  "version": 2,
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": "/api/index.js" },
+    { "source": "/blogs", "destination": "/api/index.js" },
+    { "source": "/blogs/(.*)", "destination": "/api/index.js" },
+    { "source": "/products/(.*)", "destination": "/api/index.js" },
+    { "source": "/sitemap.xml", "destination": "/api/index.js" },
+    { "source": "/robots.txt", "destination": "/api/index.js" }
+  ],
+  "functions": {
+    "api/index.js": {
+      "maxDuration": 15,
+      "memory": 512
+    }
+  }
+}
